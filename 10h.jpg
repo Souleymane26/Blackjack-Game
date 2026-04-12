@@ -1,0 +1,37 @@
+package gui;
+
+import BlackJack.*;
+import javax.swing.*;
+
+/**
+ * Game Over Screen
+ */
+public class GameOverPanel extends JPanel {
+
+    public GameOverPanel(Main main, GameEngine engine) {
+
+        int p = engine.getPlayer().getScore();
+        int d = engine.getDealer().getScore();
+
+        String result =
+                (p > 21) ? "You Bust! Dealer Wins." :
+                        (d > 21 || p > d) ? "You Win!" :
+                                (p == d) ? "Draw!" :
+                                        "Dealer Wins!";
+
+        add(new JLabel(result));
+
+        String name = JOptionPane.showInputDialog("Enter your name:");
+        if (name != null && !name.isBlank()) {
+            HighScoreManager.save(name, p);
+        }
+
+        JButton menu = new JButton("Main Menu");
+        menu.addActionListener(e -> {
+            main.setContentPane(new MainMenuPanel(main));
+            main.revalidate();
+        });
+
+        add(menu);
+    }
+}

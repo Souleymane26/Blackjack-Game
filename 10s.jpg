@@ -1,0 +1,158 @@
+package gui;
+
+import BlackJack.*;
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * ---------------------------------------------------------
+ * GamePanel
+ * ---------------------------------------------------------
+ * Main gameplay screen.
+ *
+ * Responsibilities:
+ * - Display cards graphically
+ * - Display scores, round number, remaining cards
+ * - Handle player actions (Hit / Stand)
+ * - Switch to GameOverPanel when round ends
+ *
+ * This class handles GUI ONLY.
+ * All rules come from GameEngine.
+ */
+public class GamePanel extends JPanel {
+
+    /* ---------- Core Game Logic ---------- */
+
+    private final GameEngine engine;
+
+    /* ---------- UI Components ---------- */
+
+    private final JLabel statusLabel = new JLabel();
+    private final JLabel roundLabel = new JLabel();
+    private final JLabel remainingCardsLabel = new JLabel();
+
+    private final JPanel playerCardsPanel = new JPanel();
+    private final JPanel dealerCardsPanel = new JPanel();
+
+    /**
+     * Constructs the game screen.
+     */
+    public GamePanel(Main mainFrame) {
+
+        engine = mainFrame.getEngine();
+        setLayout(new BorderLayout());
+
+        /* ---------- TOP INFO BAR ---------- */
+
+        JPanel topPanel = new JPanel(new GridLayout(1, 3));
+
+        topPanel.add(statusLabel);          // Player & Dealer scores
+        topPanel.add(roundLabel);           // Round number
+        topPanel.add(remainingCardsLabel);  // Cards left in deck
+
+        add(topPanel, BorderLayout.NORTH);
+
+        /* ---------- CARD DISPLAY AREA ---------- */
+
+        JPanel centerPanel = new JPanel(new GridLayout(2, 1));
+
+        centerPanel.add(dealerCardsPanel);  // Dealer cards (top)
+        centerPanel.add(playerCardsPanel);  // Player cards (bottom)
+
+        add(centerPanel, BorderLayout.CENTER);
+
+        /* ---------- CONTROL BUTTONS ---------- */
+
+        JButton hitButton = new JButton("Hit");
+        JButton standButton = new JButton("Stand");
+
+        hitButton.addActionListener(e -> {
+            engine.playerHit();
+            updateView();
+
+            // Player busts
+            if (engine.getPlayer().getScore() > 21) {
+                endGame(mainFrame);
+            }
+        });
+
+        standButton.addActionListener(e -> dealerTurn(mainFrame));
+
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.add(hitButton);
+        buttonPanel.add(standButton);
+
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        /* ---------- INITIAL DISPLAY ---------- */
+
+        updateView();
+    }
+
+    /**
+     * Updates ALL visual elements on screen.
+     *
+     * Called after:
+     * - Hit
+     * - Dealer turn
+     * - Round start
+     */
+    private void updateView() {
+
+        // Update text labels
+        statusLabel.setText(
+                "Player: " + engine.getPlayer().getScore()
+                        + " | Dealer: " + engine.getDealer().getScore()
+        );
+
+        roundLabel.setText("Round: " + engine.getRound());
+        remainingCardsLabel.setText(
+                "Remaining Cards: " + engine.getRemainingCards()
+        );
+
+        // Refresh card panels
+        playerCardsPanel.removeAll();
+        dealerCardsPanel.removeAll();
+
+        for (Card c : engine.getPlayer().getHand()) {
+            playerCardsPanel.add(new JLabel(c.getImage()));
+        }
+
+        for (Card c : engine.getDealer().getHand()) {
+            dealerCardsPanel.add(new JLabel(c.getImage()));
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    /**
+     * Handles dealer's automatic turn.
+     */
+    private void dealerTurn(Main mainFrame) {
+
+        while (engine.getDealer().shouldHit()) {
+            engine.getDealer().addCard(engine.getDeck().drawCard());
+        }
+
+        updateView();
+        endGame(mainFrame);
+    }
+
+    /**
+     * Ends the current round and switches screen.
+     */
+    private void endGame(Main mainFrame) {
+        mainFrame.setContentPane(new GameOverPanel(mainFrame, engine));
+        mainFrame.revalidate();
+    }
+}
+
+
+
+
+
+
+
+
+

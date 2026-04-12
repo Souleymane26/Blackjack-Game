@@ -1,0 +1,42 @@
+package gui;
+
+import BlackJack.*;
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * Main Menu Screen
+ */
+public class MainMenuPanel extends JPanel {
+
+    public MainMenuPanel(Main main) {
+
+        setLayout(new BorderLayout());
+
+        JLabel title = new JLabel("BLACKJACK", SwingConstants.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 26));
+        add(title, BorderLayout.NORTH);
+
+        JTextArea scores = new JTextArea();
+        scores.setEditable(false);
+
+        for (String s : HighScoreManager.load()) {
+            scores.append(s + "\n");
+        }
+
+        add(new JScrollPane(scores), BorderLayout.CENTER);
+
+        JButton start = new JButton("Start Game");
+        start.addActionListener(e -> {
+            main.getEngine().startRound();
+            main.setContentPane(new GamePanel(main));
+            main.revalidate();
+        });
+
+        add(start, BorderLayout.SOUTH);
+    }
+}
+
+
+
+

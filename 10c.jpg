@@ -1,0 +1,71 @@
+package BlackJack;
+
+import java.util.*;
+
+/**
+ * ---------------------------------------------------------
+ * Player
+ * ---------------------------------------------------------
+ * Represents a generic Blackjack player.
+ *
+ * Responsibilities:
+ * - Store cards in hand
+ * - Calculate score
+ * - Reset hand
+ *
+ * This class is extended by ComputerPlayer.
+ */
+public class Player {
+
+    /* The player's hand of cards */
+    protected List<Card> hand = new ArrayList<>();
+
+    /**
+     * Adds a card to the player's hand.
+     */
+    public void addCard(Card card) {
+        hand.add(card);
+    }
+
+    /**
+     * Clears all cards from hand.
+     */
+    public void reset() {
+        hand.clear();
+    }
+
+    /**
+     * Returns the list of cards in hand.
+     */
+    public List<Card> getHand() {
+        return hand;
+    }
+
+    /**
+     * Calculates Blackjack score.
+     *
+     * Logic:
+     * - Aces count as 11 initially
+     * - If score > 21, Ace becomes 1
+     */
+    public int getScore() {
+        int score = 0;
+        int aces = 0;
+
+        for (Card c : hand) {
+            int val = c.getBlackjackValue();
+            score += val;
+            if (val == 11) aces++;
+        }
+
+        // Adjust aces if bust
+        while (score > 21 && aces > 0) {
+            score -= 10;
+            aces--;
+        }
+
+        return score;
+    }
+}
+
+
